@@ -1,0 +1,67 @@
+{
+  "Connections": [
+    {
+      "Name": "ORCL_A",
+      "DbType": "Oracle",
+      "ConnectionString": "User Id=acetech;Password=acetech;Data Source=192.168.10.79:1521/acetech;"
+    },
+    {
+      "Name": "ORCL_B",
+      "DbType": "Oracle",
+      "ConnectionString": "User Id=acetech;Password=acetech;Data Source=192.168.10.79:1521/acetech;"
+    },
+    {
+      "Name": "MSSQL_A",
+      "DbType": "SqlServer",
+      "ConnectionString": "Server=192.168.10.79,1433;Database=SWP_DB;User Id=sa;Password=03759;TrustServerCertificate=true;"
+    },
+    {
+      "Name": "MSSQL_B",
+      "DbType": "SqlServer",
+      "ConnectionString": "Server=192.168.10.79,1433;Database=SWP_DB;User Id=sa;Password=03759;TrustServerCertificate=true;"
+    }
+  ],
+  "Jobs": [
+    {
+      "Name": "Oracle→SqlServer",
+      "Source": {
+        "DbType": "Oracle",
+        "Name": "ORCL_A"
+      },
+      "Destination": {
+        "DbType": "SqlServer",
+        "Name": "MSSQL_A"
+      },
+      "Query": "SELECT EQP_ID,    LOT_ID,    MO_LOT_ID,    P_LOT_ID,    ERROR_CODE,    ERROR_DESC,    ERROR_DATE FROM    eqp_error_history ",
+      "InsertSql": "INSERT INTO dbo.EQP_ERROR_HISTORY (EQP_ID, LOT_ID, MO_LOT_ID, P_LOT_ID, ERROR_CODE, ERROR_DESC, ERROR_DATE) VALUES (@EQP_ID, @LOT_ID, @MO_LOT_ID, @P_LOT_ID, @ERROR_CODE, @ERROR_DESC, @ERROR_DATE)",
+      "DestinationTable": "dbo.EQP_ERROR_HISTORY",
+      "TruncateBeforeLoad": false,
+      "BatchSize": 500,
+      "CommandTimeoutSeconds": 300,
+      "PreSql": [],
+      "PostSql": [
+        ";WITH cte AS ( SELECT *, ROW_NUMBER() OVER (ORDER BY ERROR_DATE DESC) AS rn FROM dbo.EQP_ERROR_HISTORY ) DELETE FROM cte WHERE rn > 1500"
+      ]
+    },
+    {
+      "Name": "SqlServer→Oracle",
+      "Source": {
+        "DbType": "SqlServer",
+        "Name": "MSSQL_B"
+      },
+      "Destination": {
+        "DbType": "Oracle",
+        "Name": "ORCL_B"
+      },
+      "Query": "SELECT EQP_ID,    LOT_ID,    MO_LOT_ID,    P_LOT_ID,    ERROR_CODE,    ERROR_DESC,    ERROR_DATE FROM dbo.EQP_ERROR_HISTORY ",
+      "InsertSql": "INSERT INTO EQP_ERROR_HISTORY (EQP_ID, LOT_ID, MO_LOT_ID, P_LOT_ID, ERROR_CODE, ERROR_DESC, ERROR_DATE) VALUES (:EQP_ID, :LOT_ID, :MO_LOT_ID, :P_LOT_ID, :ERROR_CODE, :ERROR_DESC, :ERROR_DATE)",
+      "DestinationTable": "ACETECH.EQP_ERROR_HISTORY",
+      "TruncateBeforeLoad": false,
+      "BatchSize": 200,
+      "CommandTimeoutSeconds": 300,
+      "PreSql": [],
+      "PostSql": [ "DELETE FROM EQP_ERROR_HISTORY WHERE ROWID IN ( SELECT rid FROM ( SELECT ROWID AS rid, ROW_NUMBER() OVER (ORDER BY ERROR_DATE DESC, ROWID DESC) AS rn FROM EQP_ERROR_HISTORY ) WHERE rn > 1500 )" ]
+    }
+    /* 필요 시 잡 추가: Oracle→Oracle, SqlServer→SqlServer 도 동일 규칙 */
+  ]
+}

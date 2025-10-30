@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "LiteETL": {
+      "commandName": "Project",
+      "commandLineArgs": "run Jobs\\SampleJobs.json"
+    }
+  }
+}
