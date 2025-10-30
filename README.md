@@ -63,7 +63,6 @@ Key design principles:
 | Safe transactions | Each batch runs in its own transaction scope |
 | Simple metrics | Logs total row counts and execution statistics per job |
 | Fully asynchronous | Uses async I/O for stable and non-blocking performance |
-| No dependencies | Runs as a single standalone executable (.NET self-contained) |
 
 ---
 
@@ -198,8 +197,7 @@ The result is a single executable (no installation required).
 | Version | Date | Description |
 |----------|------|-------------|
 | 1.0.0 | 2025-10-30 | Initial release |
-| 1.1.0 | 2025-11-xx | Metrics refactor, Serilog integration, one-line job summary |
-| 1.2.0 | Planned | CSV/Excel export, email notifications, REST API trigger |
+
 
 ---
 
